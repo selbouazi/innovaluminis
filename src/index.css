@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+/* Fuentes servidas desde /fonts y precargadas en index.html: sin saltos al cargar */
+@font-face { font-family: "Bricolage Grotesque"; font-style: normal; font-display: swap; font-weight: 200 800;
+  src: url(/fonts/bricolage.woff2) format("woff2-variations"); }
+@font-face { font-family: "Inter Tight Variable"; font-style: normal; font-display: swap; font-weight: 100 900;
+  src: url(/fonts/inter-tight.woff2) format("woff2-variations"); }
+
+@theme {
+  --font-sans: "Inter Tight Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+
+  /* Costa del Garraf: arena, tinta de noche, mar y espuma */
+  --color-arena: #f7f6f2;
+  --color-tinta: #13222e;
+  --color-tinta-800: #1b2f3e;
+  --color-mar: #1f6a9a;
+  --color-mar-oscuro: #17557d;
+  --color-mar-claro: #bfe3fa;
+  --color-espuma: #e7eff4;
+
+  /* Colores de la escena 3D (perfiles antracita, lacado, poliamida) */
+  --color-antracita: #383e42;
+  --color-antracita-900: #1f2326;
+  --color-lacado: #f6f7f5;
+  --color-luz: #f2b544;
+  --color-poliamida: #c9772b;
+}
+
+html, body { background: var(--color-arena); }
+html { scroll-behavior: smooth; overflow-x: clip; }
+body { @apply font-sans text-tinta antialiased; }
+::selection { background: var(--color-mar-claro); color: var(--color-tinta); }
+
+:focus-visible { outline: 2px solid var(--color-mar); outline-offset: 3px; }
+
+/* sombra de tarjeta: suave y en capas */
+.sombra { box-shadow: 0 1px 2px rgb(19 34 46 / 0.08), 0 10px 30px rgb(19 34 46 / 0.06); }
+.sombra-mar { box-shadow: 0 8px 24px rgb(31 106 154 / 0.28); }
+
+@keyframes marquesina { to { transform: translateX(-50%); } }
+.marquesina { animation: marquesina 40s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .marquesina { animation: none; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

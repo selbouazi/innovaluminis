@@ -2,6 +2,10 @@
 export const negocio = {
   nombre: 'Isaac Innovaluminis',
   razonSocial: 'ISAAC INNOVALUMINIS S.L.U.',
+  // Datos legales que la ficha de Google no da: hay que pedírselos a Isaac antes de publicar.
+  nif: null,
+  email: null,
+  registro: null,
   categoria: 'Carpintería metálica y de aluminio',
   calle: 'Carrer de Gallifa, 63, local',
   ciudad: '08880 Cubelles, Barcelona',

@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { foto, negocio, srcset, whatsapp } from '../data'
 import { Pin, Telefono, WhatsApp } from './Iconos'
+import Mapa from './Mapa'
 
 /** Índice del día de hoy en el horario (lunes = 0). */
-const hoy = () => (new Date().getDay() + 6) % 7
+export const hoy = () => (new Date().getDay() + 6) % 7
 
-function estadoAhora() {
+export function estadoAhora() {
   const d = new Date()
   const dia = hoy()
   const h = d.getHours() + d.getMinutes() / 60
@@ -102,22 +103,9 @@ export default function Contacto() {
             </tbody>
           </table>
         </div>
-        <iframe
-          title="Mapa del local de Isaac Innovaluminis en Cubelles"
-          src={negocio.mapaEmbed}
-          loading="lazy"
-          referrerPolicy="no-referrer-when-downgrade"
-          className="sombra min-h-[340px] w-full rounded-[28px] border-0"
-        />
+        <Mapa />
       </div>
 
-      <footer className="mx-auto flex max-w-[1440px] flex-col gap-4 px-4 pt-10 pb-6 text-sm text-tinta/70 md:flex-row md:items-center md:justify-between">
-        <img src="/marca/logo.webp" alt="Innovaluminis" width="607" height="640" loading="lazy" className="h-24 w-auto self-start md:self-auto" />
-        <p>
-          {negocio.razonSocial}, {negocio.categoria.toLowerCase()} en Cubelles
-        </p>
-        <p>© {new Date().getFullYear()}</p>
-      </footer>
     </section>
   )
 }

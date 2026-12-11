@@ -100,7 +100,7 @@ function FotoObra({ f, abrir }) {
       <button
         type="button"
         onClick={() => abrir(f)}
-        className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/12 px-4 py-2 text-sm font-medium text-lacado backdrop-blur-md sm:hidden"
+        className="mt-4 inline-flex items-center gap-2 min-h-11 rounded-full bg-white/12 px-5 text-sm font-medium text-lacado backdrop-blur-md sm:hidden"
       >
         Ver una obra real
       </button>
@@ -125,7 +125,7 @@ function Botones({ principal = 'llamar' }) {
       href={whatsapp()}
       target="_blank"
       rel="noreferrer"
-      className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 font-medium text-lacado backdrop-blur-md transition-colors hover:bg-white/20"
+      className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white px-6 font-semibold text-tinta transition-colors hover:bg-espuma"
     >
       <WhatsApp /> {principal === 'visita' ? 'Pedir visita por WhatsApp' : 'Escribir por WhatsApp'}
     </a>
@@ -144,7 +144,7 @@ function Segmentos({ etiqueta, opciones, valor, onCambio }) {
             type="button"
             aria-pressed={valor === o.id}
             onClick={() => onCambio(o.id)}
-            className={`rounded-full px-4 py-2 text-[14px] font-medium transition-colors ${
+            className={`min-h-11 rounded-full px-4 text-[14px] font-medium transition-colors ${
               valor === o.id ? 'bg-white text-tinta' : 'text-lacado hover:bg-white/10'
             }`}
           >
@@ -225,6 +225,12 @@ function contenido(i, cfg, abrir) {
             local en {negocio.calle.replace(', local', '')}.
           </p>
           <Botones />
+          <a
+            href="#trabajos"
+            className="mt-5 inline-flex min-h-11 items-center gap-2 text-[15px] font-medium text-lacado underline decoration-white/40 underline-offset-4 hover:decoration-white"
+          >
+            Ir directo a los trabajos <Flecha className="-rotate-90" />
+          </a>
         </>
       )
     case 1:
@@ -391,15 +397,15 @@ function Panel({ i, activo, cfg, abrir }) {
 
 function Indice({ activo, irA }) {
   return (
-    <nav aria-label="Capítulos del recorrido" className="absolute top-1/2 right-5 hidden -translate-y-1/2 lg:block xl:right-10">
+    <nav aria-label="Capítulos del recorrido" className="absolute top-1/2 right-4 hidden -translate-y-1/2 rounded-[20px] bg-tinta/55 px-4 py-3 backdrop-blur-md lg:block xl:right-8">
       <ol className="flex flex-col gap-1">
         {capitulos.map((c, i) => (
           <li key={c.id}>
             <button
               onClick={() => irA(i)}
               aria-current={activo === i ? 'step' : undefined}
-              className={`group flex w-full items-center justify-end gap-3 py-1.5 text-right text-[13px] transition-colors [text-shadow:0_1px_10px_rgba(0,0,0,0.5)] ${
-                activo === i ? 'text-lacado' : 'text-lacado/70 hover:text-lacado'
+              className={`group flex w-full items-center justify-end gap-3 py-1.5 text-right text-[13px] transition-colors ${
+                activo === i ? 'text-lacado' : 'text-lacado/75 hover:text-lacado'
               }`}
             >
               {c.nombre}
@@ -457,6 +463,15 @@ export default function Recorrido() {
   const cfg = useConfig()
   const [lista, setLista] = useState(false)
   const [ampliada, setAmpliada] = useState(null)
+  // el 3D se descarga cuando el navegador queda libre: primero se pinta el póster y el texto
+  const [cargar, setCargar] = useState(false)
+  useEffect(() => {
+    if (!webgl) return
+    const ric = window.requestIdleCallback ?? ((f) => setTimeout(f, 300))
+    const cic = window.cancelIdleCallback ?? clearTimeout
+    const id = ric(() => setCargar(true), { timeout: 2000 })
+    return () => cic(id)
+  }, [])
 
   useEffect(() => {
     if (!pista.current) return
@@ -496,7 +511,7 @@ export default function Recorrido() {
             className="absolute inset-0 h-full w-full object-cover"
           />
         </picture>
-        {webgl && (
+        {cargar && (
           <div className={`absolute inset-0 transition-opacity duration-700 ${lista ? 'opacity-100' : 'opacity-0'}`} aria-hidden>
             <Suspense fallback={null}>
               <Escena reducida={reducida} onListo={() => setLista(true)} />

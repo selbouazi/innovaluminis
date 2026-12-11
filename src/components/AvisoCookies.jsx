@@ -9,7 +9,7 @@ export default function AvisoCookies() {
       role="dialog"
       aria-labelledby="ck-titulo"
       aria-describedby="ck-texto"
-      className="sombra fixed right-3 bottom-3 left-3 z-50 rounded-[24px] bg-arena p-5 text-tinta sm:right-auto sm:left-5 sm:max-w-md sm:p-6"
+      className="sombra fixed right-3 bottom-3 left-3 z-50 rounded-[24px] bg-arena p-5 text-tinta sm:right-5 sm:left-auto sm:max-w-md sm:p-6"
     >
       <p id="ck-titulo" className="font-display text-lg font-semibold tracking-[-0.02em]">
         Cookies, solo para el mapa

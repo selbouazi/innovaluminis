@@ -30,7 +30,7 @@ export default function Trabajos() {
               role="tab"
               aria-selected={activo === i}
               onClick={() => setActivo(i)}
-              className={`shrink-0 rounded-full px-4 py-2.5 text-[15px] font-medium transition-colors ${
+              className={`min-h-11 shrink-0 rounded-full px-4 text-[15px] font-medium transition-colors ${
                 activo === i ? 'bg-tinta text-white' : 'bg-espuma text-tinta'
               }`}
             >
@@ -45,7 +45,7 @@ export default function Trabajos() {
             {servicios.map((x, i) => {
               const on = activo === i
               return (
-                <li key={x.nombre}>
+                <li key={x.nombre} role="presentation">
                   <button
                     role="tab"
                     aria-selected={on}

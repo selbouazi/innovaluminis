@@ -4,7 +4,7 @@ import { Bloom, EffectComposer, ToneMapping, Vignette } from '@react-three/postp
 import { ToneMappingMode } from 'postprocessing'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { ACABADOS, anclas, fase, HOLD, recorrido, useConfig } from '../recorrido'
+import { ACABADOS, alDespertar, anclas, fase, HOLD, recorrido, useConfig } from '../recorrido'
 
 /*
  * Unidades: 1 = 10 cm. Una balconera vista desde dentro de una habitación; fuera, una terraza
@@ -772,6 +772,31 @@ function Etiquetas() {
   return null
 }
 
+const movimiento = { camara: 1 }
+
+/**
+ * Dibujo bajo demanda: la escena solo se redibuja mientras la cámara se mueve, hay una animación
+ * en bucle a la vista (despiece con flechas, apertura) o el motor está en marcha. Quieta, no gasta.
+ */
+function Ritmo({ reducida }) {
+  const invalidate = useThree((st) => st.invalidate)
+  useEffect(() => {
+    alDespertar(() => invalidate())
+    return () => alDespertar(null)
+  }, [invalidate])
+  useEffect(() => {
+    const f = () => invalidate()
+    addEventListener('resize', f)
+    return () => removeEventListener('resize', f)
+  }, [invalidate])
+  useFrame(() => {
+    const { index } = fase(recorrido.progress)
+    const bucle = !reducida && (index === 2 || index === 3)
+    if (movimiento.camara > 0.002 || bucle || recorrido.motor > 0) invalidate()
+  }, 1)
+  return null
+}
+
 function Camara({ reducida, P, yc }) {
   const { camera, size } = useThree()
   const look = useRef(new THREE.Vector3(0, 7, 0))
@@ -789,6 +814,8 @@ function Camara({ reducida, P, yc }) {
     const pz = lz + (target.current.pos[2] - lz) * lejos
     const k = reducida || !iniciado.current ? 1 : 1 - Math.exp(-dt * 6)
     iniciado.current = true
+    // cuánto le falta a la cámara para llegar: mientras se mueva, se sigue dibujando
+    movimiento.camara = Math.abs(px - camera.position.x) + Math.abs(py - camera.position.y) + Math.abs(pz - camera.position.z) + Math.abs(lx - look.current.x) + Math.abs(ly - look.current.y) + Math.abs(lz - look.current.z)
     camera.position.x += (px - camera.position.x) * k
     camera.position.y += (py - camera.position.y) * k
     camera.position.z += (pz - camera.position.z) * k
@@ -855,6 +882,7 @@ function Mundo({ reducida, cfg }) {
   return (
     <>
       <Camara reducida={reducida} P={P} yc={yc} />
+      <Ritmo reducida={reducida} />
       <Luces s={s} />
       <Habitacion m={m} tx={tx} W={W} H={H} />
       <Ventana m={m} tx={tx} cfg={cfg} s={s} W={W} H={H} />
@@ -870,13 +898,14 @@ export default function Escena({ reducida = false, onListo }) {
   const efectos = escritorio && !reducida
   return (
     <Canvas
+      frameloop="demand"
       style={{ position: 'absolute', inset: 0 }}
       shadows
       dpr={escritorio ? [1, 1.75] : [1, 1.5]}
       gl={{ antialias: !efectos, toneMapping: THREE.ACESFilmicToneMapping, powerPreference: 'high-performance' }}
       camera={{ position: [0, 7, 31], fov: 34, near: 0.1, far: 700 }}
       onCreated={({ gl }) => {
-        gl.shadowMap.type = THREE.PCFSoftShadowMap
+        gl.shadowMap.type = THREE.PCFShadowMap
         onListo?.()
       }}
     >

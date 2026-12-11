@@ -6,6 +6,11 @@ import { useEffect, useState, useSyncExternalStore } from 'react'
  */
 export const recorrido = { progress: 0, motor: -1 }
 
+/** La escena solo se dibuja cuando algo cambia: scroll, configurador o motor la despiertan. */
+let despertador = null
+export const alDespertar = (f) => (despertador = f)
+const despertar = () => despertador?.()
+
 /** Parte de cada capítulo en la que la escena se queda quieta para leer; el resto es transición. */
 export const HOLD = 0.5
 
@@ -33,6 +38,7 @@ const listeners = new Set()
 let current = 0
 export function setProgress(p) {
   recorrido.progress = p
+  despertar()
   const { index } = fase(p)
   if (index !== current) {
     current = index
@@ -50,7 +56,10 @@ export function useCapitulo() {
 }
 
 /** Pulsador del motor de la persiana: baja y vuelve a subir sola. */
-export const probarMotor = () => (recorrido.motor = performance.now())
+export const probarMotor = () => {
+  recorrido.motor = performance.now()
+  despertar()
+}
 
 /* ---------- configurador ---------- */
 
@@ -78,6 +87,7 @@ export const getConfig = () => config
 export function setConfig(parcial) {
   config = { ...config, ...parcial }
   configListeners.forEach((l) => l())
+  despertar()
 }
 const suscribir = (l) => (configListeners.add(l), () => configListeners.delete(l))
 export const useConfig = () => useSyncExternalStore(suscribir, getConfig)

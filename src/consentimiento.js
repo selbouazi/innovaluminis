@@ -34,4 +34,5 @@ export function abrirAjustes() {
   avisar()
 }
 export const useConsentimiento = () => useSyncExternalStore(suscribir, () => valor)
-export const usePanelCookies = () => useSyncExternalStore(suscribir, () => panelAbierto || valor === null)
+// El aviso no sale al entrar: sin aceptar no se carga nada de terceros, y el mapa pide permiso él mismo.
+export const usePanelCookies = () => useSyncExternalStore(suscribir, () => panelAbierto)

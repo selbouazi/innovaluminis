@@ -11,7 +11,9 @@ const Estrellas = ({ className = 'h-4 w-4' }) => (
 
 /** Nota de Google en grande, tres reseñas reales y una cinta con frases de clientes. */
 export default function Opiniones() {
-  const cinta = [...frasesDestacadas, ...resenas.map((r) => r.texto.split('.')[0] + '.')]
+  // primera frase de cada reseña, sin cortar en abreviaturas como «Sr.» y sin frases demasiado largas
+  const primera = (t) => t.replace(/\b(Sr|Sra|Dr|Dra)\./g, '$1\u0000').split('.')[0].replaceAll('\u0000', '.') + '.'
+  const cinta = [...frasesDestacadas, ...resenas.map((r) => primera(r.texto)).filter((f) => f.length >= 12 && f.length <= 110)]
 
   return (
     <section id="opiniones" aria-labelledby="op-titulo" className="overflow-hidden py-[clamp(5rem,10vw,9rem)]">

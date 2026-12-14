@@ -2,6 +2,7 @@ import AvisoCookies from './components/AvisoCookies'
 import Cabecera from './components/Cabecera'
 import Legal from './components/Legal'
 import Pie from './components/Pie'
+import Presupuesto from './components/Presupuesto'
 import Contacto from './components/Contacto'
 import Como from './components/Como'
 import Opiniones from './components/Opiniones'
@@ -20,6 +21,7 @@ export default function App() {
       <Cabecera />
       <main>
         <Recorrido />
+        <Presupuesto />
         <Trabajos />
         <Como />
         <Opiniones />

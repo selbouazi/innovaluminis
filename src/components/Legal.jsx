@@ -63,7 +63,8 @@ const textos = {
         <Titular />
         <H>Qué datos y para qué</H>
         <P>
-          Esta web no tiene formularios ni recoge datos por sí misma. Si nos llamas o nos escribes por WhatsApp, usamos tu
+          Esta web no guarda ni envía datos por sí misma. El formulario de presupuesto solo prepara un mensaje que tú
+          decides enviar desde tu WhatsApp. Si nos llamas o nos escribes por WhatsApp, usamos tu
           nombre, tu teléfono y lo que nos cuentes (fotos del hueco, medidas, dirección para ir a medir) solo para
           atender tu consulta, darte presupuesto y, si lo aceptas, hacer el trabajo.
         </P>

@@ -47,7 +47,7 @@ export default function Pie() {
           </Titulo>
           <ul className="mt-4 space-y-2">
             {[
-              ['#inicio', 'Configura tu ventana'],
+              ['#presupuesto', 'Pedir presupuesto'],
               ['#trabajos', 'Trabajos'],
               ['#como', 'Cómo trabajamos'],
               ['#opiniones', 'Opiniones'],

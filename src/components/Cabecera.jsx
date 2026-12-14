@@ -11,6 +11,7 @@ export default function Cabecera() {
         </a>
         <nav aria-label="Secciones" className="hidden items-center gap-1 text-[15px] lg:flex">
           {[
+            ['#presupuesto', 'Presupuesto'],
             ['#trabajos', 'Trabajos'],
             ['#como', 'Cómo trabajamos'],
             ['#opiniones', 'Opiniones'],

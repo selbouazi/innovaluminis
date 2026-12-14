@@ -16,13 +16,10 @@ export const HOLD = 0.5
 
 export const capitulos = [
   { id: 'portada', nombre: 'Inicio' },
-  { id: 'luz', nombre: 'Persianas' },
-  { id: 'despiece', nombre: 'Por dentro' },
-  { id: 'apertura', nombre: 'Apertura' },
-  { id: 'mosquitera', nombre: 'Mosquiteras' },
-  { id: 'medida', nombre: 'A medida' },
+  { id: 'frio', nombre: 'Sin frío ni ruido' },
+  { id: 'motor', nombre: 'Persianas' },
   { id: 'terraza', nombre: 'Terraza' },
-  { id: 'cierre', nombre: 'Tu ventana' },
+  { id: 'cierre', nombre: 'Presupuesto' },
 ]
 export const N = capitulos.length
 

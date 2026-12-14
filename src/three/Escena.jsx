@@ -26,51 +26,58 @@ const lerp3 = (a, b, t, out) => {
 }
 
 /* Planos de cámara por capítulo: [posición, objetivo]. yc = centro de la ventana. */
-const planos = (yc, h) => [
-  [[0, yc - 0.6, 31], [0, yc, 0]], // portada: persiana casi cerrada, a contraluz
-  [[-9, 5.2, 27], [1, 5.2, 4]], // persianas: la luz cae en el suelo
-  [[25, yc + 4.4, 24], [0, yc - 1, 4.5]], // despiece en tres cuartos
-  [[12, yc, 25], [0, yc, 1]], // apertura
-  [[4, yc + 1.2, 19], [0, yc + 0.4, 0]], // mosquitera, primer plano
-  [[0, yc + 2, Math.max(42, h * 2.6 + 12)], [0, yc + 1.4, 0]], // medidas, frontal
-  [[38, 21, -60], [-6, 7, -11]], // terraza, desde el mar
-  [[56, 32, -82], [-5, 9, -11]], // cierre, plano general de la fachada
+const planos = (yc) => [
+  [
+    [0, yc - 0.6, 31],
+    [0, yc, 0],
+  ], // portada: persiana casi cerrada, a contraluz
+  [
+    [17, yc + 2.5, 25],
+    [-1, yc - 0.5, -2],
+  ], // sin frío ni ruido: el frío choca con la ventana y no entra
+  [
+    [-7, yc - 0.4, 24],
+    [1, yc - 0.2, 0],
+  ], // persianas con motor
+  [
+    [38, 21, -60],
+    [-6, 7, -11],
+  ], // terraza, desde el mar
+  [
+    [56, 32, -82],
+    [-5, 9, -11],
+  ], // cierre, plano general de la fachada
 ]
 
 /** Todo lo que la escena necesita para un punto del scroll. Hacia atrás deshace lo mismo. */
 function estadoEn(progress, reloj, cfg, reducida) {
   const { index, local, transition: t } = fase(progress)
   const s = {
-    persiana: 0, despiece: 0, oscila: 0, bate: 0, desliza: 0, mosquitera: 0, cotas: 0, etiquetas: 0,
-    calor: 0, luz: 1, toldo: 0, pergola: 0, lamas: 0, cortina: 0, terraza: 0, exterior: 0,
+    persiana: 0,
+    despiece: 0,
+    oscila: 0,
+    bate: 0,
+    desliza: 0,
+    mosquitera: 0,
+    cotas: 0,
+    etiquetas: 0,
+    calor: 0,
+    luz: 1,
+    toldo: 0,
+    pergola: 0,
+    lamas: 0,
+    cortina: 0,
+    terraza: 0,
+    exterior: 0,
   }
   const h = clamp01(local / HOLD)
   if (index === 0) {
     s.persiana = lerp(0.8, 0, ease(t))
     s.luz = lerp(0.12, 1, smooth(t))
   } else if (index === 1) {
-    s.despiece = ease(t)
+    // el frío y el ruido de fuera llegan, chocan con la ventana y se quedan fuera
+    s.calor = smooth(seg(h, 0, 0.25)) * (1 - smooth(seg(t, 0, 0.4)))
   } else if (index === 2) {
-    s.despiece = 1 - ease(t)
-    s.etiquetas = 1 - smooth(seg(t, 0, 0.35))
-    s.calor = s.etiquetas
-  } else if (index === 3) {
-    // La hoja se abre y se cierra en bucle mientras se lee; en la transición baja la mosquitera.
-    const ciclo = reducida ? 0.5 : (reloj % 6) / 6
-    const cierre = 1 - smooth(seg(t, 0, 0.45))
-    const abierto = smooth(seg(ciclo, 0.05, 0.3)) * (1 - smooth(seg(ciclo, 0.75, 0.95))) * smooth(seg(h, 0, 0.15)) * cierre
-    if (cfg.apertura === 'oscilobatiente') {
-      const fase2 = reducida ? 0 : smooth(seg(ciclo, 0.4, 0.55))
-      s.oscila = abierto * (1 - fase2)
-      s.bate = abierto * fase2
-    } else if (cfg.apertura === 'batiente') s.bate = abierto
-    else s.desliza = abierto
-    s.mosquitera = ease(seg(t, 0.4, 1))
-  } else if (index === 4) {
-    s.mosquitera = 1 - ease(seg(t, 0, 0.6))
-    s.cotas = smooth(seg(t, 0.5, 1))
-  } else if (index === 5) {
-    s.cotas = 1 - smooth(seg(t, 0, 0.25))
     // la hoja se abre para salir a la terraza
     const abre = smooth(seg(t, 0.1, 0.4))
     if (cfg.apertura === 'corredera') s.desliza = abre
@@ -80,15 +87,17 @@ function estadoEn(progress, reloj, cfg, reducida) {
     s.exterior = 1
     if (cfg.apertura === 'corredera') s.desliza = 1
     else s.bate = 1
-    const k = index === 6 ? h : 1
+    const k = index === 3 ? h : 1
     s.toldo = smooth(seg(k, 0.02, 0.3))
     s.pergola = smooth(seg(k, 0.28, 0.55))
     s.lamas = smooth(seg(k, 0.5, 0.7))
     s.cortina = smooth(seg(k, 0.68, 0.98))
-    s.terraza = index === 6 ? 1 - smooth(seg(t, 0, 0.4)) : 0
+    s.terraza = index === 3 ? 1 - smooth(seg(t, 0, 0.4)) : 0
   }
 
   // pulsador del motor: baja la persiana y la vuelve a subir
+  // el motor solo se ve en su capítulo: al seguir bajando se cancela
+  if (recorrido.motor > 0 && (index !== 2 || t > 0.05)) recorrido.motor = -1
   if (recorrido.motor > 0) {
     const d = (performance.now() - recorrido.motor) / 1000
     const m = d < 1.8 ? smooth(d / 1.8) * 0.85 : d < 2.6 ? 0.85 : d < 4.4 ? (1 - smooth((d - 2.6) / 1.8)) * 0.85 : 0
@@ -105,7 +114,7 @@ function camaraEn(progress, P, yc, out) {
   const b = P[Math.min(index + 1, P.length - 1)]
   const t = ease(transition)
   out.paso = 0
-  if (index === 5 && transition > 0) {
+  if (index === 2 && transition > 0) {
     // de dentro a fuera: pasa por el hueco abierto
     const dentro = [0, yc, 7]
     const fuera = [0, yc + 0.4, -5]
@@ -133,23 +142,104 @@ function camaraEn(progress, P, yc, out) {
 /* ---------- materiales ---------- */
 function useMateriales() {
   return useMemo(() => {
-    const perfil = new THREE.MeshStandardMaterial({ color: '#383e42', metalness: 0.6, roughness: 0.35 })
-    const perfilInt = new THREE.MeshStandardMaterial({ color: '#41474b', metalness: 0.55, roughness: 0.42 })
-    const poliamida = new THREE.MeshStandardMaterial({ color: '#c9772b', metalness: 0, roughness: 0.6, emissive: '#7a3a08', emissiveIntensity: 0 })
-    const separador = new THREE.MeshStandardMaterial({ color: '#c4c8cc', metalness: 0.9, roughness: 0.3 })
-    const vidrio = new THREE.MeshPhysicalMaterial({
-      color: '#e6f3f7', metalness: 0, roughness: 0.04, transparent: true, opacity: 0.12, envMapIntensity: 1.4, depthWrite: false,
+    const perfil = new THREE.MeshStandardMaterial({
+      color: '#383e42',
+      metalness: 0.6,
+      roughness: 0.35,
     })
-    const lama = new THREE.MeshStandardMaterial({ color: '#4a5054', metalness: 0.45, roughness: 0.45 })
-    const muro = new THREE.MeshStandardMaterial({ color: '#ece8e1', roughness: 0.92 })
-    const fachada = new THREE.MeshStandardMaterial({ color: '#f1ede6', roughness: 0.9 })
-    const cota = new THREE.MeshBasicMaterial({ color: '#7cc4f2', transparent: true, opacity: 0, toneMapped: false })
-    const calor = new THREE.MeshBasicMaterial({ color: '#ff7a3d', transparent: true, opacity: 0, toneMapped: false, depthWrite: false })
-    const ruido = new THREE.MeshBasicMaterial({ color: '#a8d4f5', transparent: true, opacity: 0, toneMapped: false, depthWrite: false, side: THREE.DoubleSide })
-    const estructura = new THREE.MeshStandardMaterial({ color: '#3a4045', metalness: 0.5, roughness: 0.4 })
-    const barandilla = new THREE.MeshPhysicalMaterial({ color: '#dff0f5', roughness: 0.05, transparent: true, opacity: 0.05, depthWrite: false })
-    const blancoLacado = new THREE.MeshStandardMaterial({ color: '#f2f3f1', metalness: 0.3, roughness: 0.35 })
-    return { perfil, perfilInt, poliamida, separador, vidrio, lama, muro, fachada, cota, calor, ruido, estructura, blancoLacado, barandilla }
+    const perfilInt = new THREE.MeshStandardMaterial({
+      color: '#41474b',
+      metalness: 0.55,
+      roughness: 0.42,
+    })
+    const poliamida = new THREE.MeshStandardMaterial({
+      color: '#c9772b',
+      metalness: 0,
+      roughness: 0.6,
+      emissive: '#7a3a08',
+      emissiveIntensity: 0,
+    })
+    const separador = new THREE.MeshStandardMaterial({
+      color: '#c4c8cc',
+      metalness: 0.9,
+      roughness: 0.3,
+    })
+    const vidrio = new THREE.MeshPhysicalMaterial({
+      color: '#e6f3f7',
+      metalness: 0,
+      roughness: 0.04,
+      transparent: true,
+      opacity: 0.12,
+      envMapIntensity: 1.4,
+      depthWrite: false,
+    })
+    const lama = new THREE.MeshStandardMaterial({
+      color: '#4a5054',
+      metalness: 0.45,
+      roughness: 0.45,
+    })
+    const muro = new THREE.MeshStandardMaterial({
+      color: '#ece8e1',
+      roughness: 0.92,
+    })
+    const fachada = new THREE.MeshStandardMaterial({
+      color: '#f1ede6',
+      roughness: 0.9,
+    })
+    const cota = new THREE.MeshBasicMaterial({
+      color: '#7cc4f2',
+      transparent: true,
+      opacity: 0,
+      toneMapped: false,
+    })
+    const calor = new THREE.MeshBasicMaterial({
+      color: '#ff7a3d',
+      transparent: true,
+      opacity: 0,
+      toneMapped: false,
+      depthWrite: false,
+    })
+    const ruido = new THREE.MeshBasicMaterial({
+      color: '#a8d4f5',
+      transparent: true,
+      opacity: 0,
+      toneMapped: false,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+    })
+    const estructura = new THREE.MeshStandardMaterial({
+      color: '#3a4045',
+      metalness: 0.5,
+      roughness: 0.4,
+    })
+    const barandilla = new THREE.MeshPhysicalMaterial({
+      color: '#dff0f5',
+      roughness: 0.05,
+      transparent: true,
+      opacity: 0.05,
+      depthWrite: false,
+    })
+    const blancoLacado = new THREE.MeshStandardMaterial({
+      color: '#f2f3f1',
+      metalness: 0.3,
+      roughness: 0.35,
+    })
+    return {
+      perfil,
+      perfilInt,
+      poliamida,
+      separador,
+      vidrio,
+      lama,
+      muro,
+      fachada,
+      cota,
+      calor,
+      ruido,
+      estructura,
+      blancoLacado,
+      barandilla,
+    }
   }, [])
 }
 
@@ -213,14 +303,20 @@ function useTexturas() {
       g.fillStyle = mar
       g.fillRect(0, hz, 2048, 424)
       // brillos del sol en el agua: trazos suaves, más anchos que un píxel para no crear moiré
-      g.filter = 'blur(1.5px)'
+      // se pintan todos en otra capa y se difuminan de una sola pasada (difuminar cada trazo bloqueaba el móvil)
+      const capa = document.createElement('canvas')
+      capa.width = 2048
+      capa.height = 1024
+      const cg = capa.getContext('2d')
       for (let i = 0; i < 160; i++) {
         const y = hz + 6 + Math.pow(Math.random(), 1.7) * 400
         const k = 1 - (y - hz) / 430
         const w = 30 + Math.random() * 220 * k
-        g.fillStyle = `rgba(255,218,160,${0.45 * k})`
-        g.fillRect(1120 - w / 2 + (Math.random() - 0.5) * 260 * (1.2 - k), y, w, 4)
+        cg.fillStyle = `rgba(255,218,160,${0.45 * k})`
+        cg.fillRect(1120 - w / 2 + (Math.random() - 0.5) * 260 * (1.2 - k), y, w, 4)
       }
+      g.filter = 'blur(1.5px)'
+      g.drawImage(capa, 0, 0)
       g.filter = 'none'
     })
     cielo.anisotropy = aniso
@@ -231,8 +327,14 @@ function useTexturas() {
       g.lineWidth = 3
       g.filter = 'blur(0.7px)'
       for (let i = 0; i <= 256; i += 32) {
-        g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 256); g.stroke()
-        g.beginPath(); g.moveTo(0, i); g.lineTo(256, i); g.stroke()
+        g.beginPath()
+        g.moveTo(i, 0)
+        g.lineTo(i, 256)
+        g.stroke()
+        g.beginPath()
+        g.moveTo(0, i)
+        g.lineTo(256, i)
+        g.stroke()
       }
     })
     malla.colorSpace = THREE.NoColorSpace
@@ -377,10 +479,10 @@ function Aislamiento({ m, W, H, vis }) {
         {puntos.map(([x, y]) => (
           <group key={`${x}-${y}`} position={[x, y, -10]}>
             <mesh rotation-x={Math.PI / 2} position={[0, 0, -1.1]} material={m.calor}>
-              <cylinderGeometry args={[0.09, 0.09, 2.2, 8]} />
+              <cylinderGeometry args={[0.16, 0.16, 2.2, 8]} />
             </mesh>
             <mesh rotation-x={Math.PI / 2} material={m.calor}>
-              <coneGeometry args={[0.32, 0.7, 12]} />
+              <coneGeometry args={[0.55, 1, 14]} />
             </mesh>
           </group>
         ))}
@@ -405,13 +507,33 @@ function Ventana({ m, tx, cfg, s, W, H }) {
   const nLamas = Math.ceil((H + 0.6) / LAMA)
 
   const r = {
-    marcoExt: useRef(), rotura: useRef(), marcoInt: useRef(), desliza: useRef(), bate: useRef(), oscila: useRef(),
-    vidrioExt: useRef(), camara: useRef(), vidrioInt: useRef(), hojaAro: useRef(), lamas: useRef(), mosquitera: useRef(), cotas: useRef(),
+    marcoExt: useRef(),
+    rotura: useRef(),
+    marcoInt: useRef(),
+    desliza: useRef(),
+    bate: useRef(),
+    oscila: useRef(),
+    vidrioExt: useRef(),
+    camara: useRef(),
+    vidrioInt: useRef(),
+    hojaAro: useRef(),
+    lamas: useRef(),
+    mosquitera: useRef(),
+    cotas: useRef(),
   }
   const vis = useRef(0)
 
   const mallaMat = useMemo(
-    () => new THREE.MeshStandardMaterial({ color: '#2a2e32', alphaMap: tx.malla, transparent: true, opacity: 0.9, roughness: 1, side: THREE.DoubleSide, depthWrite: false }),
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: '#2a2e32',
+        alphaMap: tx.malla,
+        transparent: true,
+        opacity: 0.9,
+        roughness: 1,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      }),
     [tx.malla],
   )
   useEffect(() => {
@@ -428,7 +550,7 @@ function Ventana({ m, tx, cfg, s, W, H }) {
     r.vidrioInt.current.position.z = 0.14 + e * 6.8
     r.hojaAro.current.position.z = e * 8.4
     m.poliamida.emissiveIntensity = e * 1.4
-    vis.current = st.calor * e
+    vis.current = st.calor
     vis.despiece = e
 
     r.oscila.current.rotation.x = st.oscila * 0.2
@@ -641,7 +763,10 @@ function Terraza({ m, tx, W, H, s }) {
       <group position={[-17, 0, -11]}>
         <group ref={pergola}>
           {[
-            [-7, -6], [7, -6], [-7, 6], [7, 6],
+            [-7, -6],
+            [7, -6],
+            [-7, 6],
+            [7, 6],
           ].map(([x, z]) => (
             <mesh key={`${x}${z}`} position={[x, 6, z]} material={m.blancoLacado} castShadow>
               <boxGeometry args={[0.6, 12, 0.6]} />
@@ -791,9 +916,10 @@ function Ritmo({ reducida }) {
   }, [invalidate])
   useFrame(() => {
     const { index } = fase(recorrido.progress)
-    const bucle = !reducida && (index === 2 || index === 3)
+    const bucle = !reducida && index === 1
     if (movimiento.camara > 0.002 || bucle || recorrido.motor > 0) invalidate()
-  }, 1)
+    // prioridad 0: una prioridad positiva le quitaría a R3F el dibujo automático (sin efectos no se vería nada)
+  })
   return null
 }
 
@@ -815,7 +941,13 @@ function Camara({ reducida, P, yc }) {
     const k = reducida || !iniciado.current ? 1 : 1 - Math.exp(-dt * 6)
     iniciado.current = true
     // cuánto le falta a la cámara para llegar: mientras se mueva, se sigue dibujando
-    movimiento.camara = Math.abs(px - camera.position.x) + Math.abs(py - camera.position.y) + Math.abs(pz - camera.position.z) + Math.abs(lx - look.current.x) + Math.abs(ly - look.current.y) + Math.abs(lz - look.current.z)
+    movimiento.camara =
+      Math.abs(px - camera.position.x) +
+      Math.abs(py - camera.position.y) +
+      Math.abs(pz - camera.position.z) +
+      Math.abs(lx - look.current.x) +
+      Math.abs(ly - look.current.y) +
+      Math.abs(lz - look.current.z)
     camera.position.x += (px - camera.position.x) * k
     camera.position.y += (py - camera.position.y) * k
     camera.position.z += (pz - camera.position.z) * k
@@ -839,7 +971,7 @@ function Mundo({ reducida, cfg }) {
   const W = cfg.ancho / 100
   const H = cfg.alto / 100
   const yc = Y0 + H / 2
-  const P = useMemo(() => planos(yc, H), [yc, H])
+  const P = useMemo(() => planos(yc), [yc])
   const s = useRef(estadoEn(0, 0, cfg, reducida))
   const cfgRef = useRef(cfg)
   cfgRef.current = cfg
@@ -866,17 +998,50 @@ function Mundo({ reducida, cfg }) {
     const z = (k) => k * st().despiece
     const lab = (o) => st().etiquetas * st().despiece * o
     PUNTOS.clear()
-    PUNTOS.set('marco-ext', { pos: () => [W / 2 + 0.6, yc + H / 2 - 1, -0.2], op: () => lab(1) })
-    PUNTOS.set('rotura', { pos: () => [W / 2 + 0.6, yc + H / 2 - 3, z(1.6)], op: () => lab(1) })
-    PUNTOS.set('marco-int', { pos: () => [W / 2 + 0.6, yc + H / 2 - 5, 0.22 + z(3.2)], op: () => lab(1) })
-    PUNTOS.set('vidrio', { pos: () => [W / 2 - 1, yc - 1.2, z(5.6)], op: () => lab(1) })
-    PUNTOS.set('hoja', { pos: () => [W / 2 - 1, yc - 4, z(8.4)], op: () => lab(1) })
-    PUNTOS.set('calor', { pos: () => [-W / 2 - 2.5, yc - H * 0.3, -9], op: () => lab(1) })
-    PUNTOS.set('cota-ancho', { pos: () => [0, yc + H / 2 + 3.5, 0.9], op: () => st().cotas })
-    PUNTOS.set('cota-alto', { pos: () => [-W / 2 - 3.6, yc, 0.9], op: () => st().cotas })
-    PUNTOS.set('toldo', { pos: () => [0, Y0 + H + 1.2, -7], op: () => st().terraza * st().toldo })
-    PUNTOS.set('pergola', { pos: () => [-17, 13.5, -11], op: () => st().terraza * st().lamas })
-    PUNTOS.set('cortina', { pos: () => [10, 7, -24.8], op: () => st().terraza * st().cortina })
+    PUNTOS.set('marco-ext', {
+      pos: () => [W / 2 + 0.6, yc + H / 2 - 1, -0.2],
+      op: () => lab(1),
+    })
+    PUNTOS.set('rotura', {
+      pos: () => [W / 2 + 0.6, yc + H / 2 - 3, z(1.6)],
+      op: () => lab(1),
+    })
+    PUNTOS.set('marco-int', {
+      pos: () => [W / 2 + 0.6, yc + H / 2 - 5, 0.22 + z(3.2)],
+      op: () => lab(1),
+    })
+    PUNTOS.set('vidrio', {
+      pos: () => [W / 2 - 1, yc - 1.2, z(5.6)],
+      op: () => lab(1),
+    })
+    PUNTOS.set('hoja', {
+      pos: () => [W / 2 - 1, yc - 4, z(8.4)],
+      op: () => lab(1),
+    })
+    PUNTOS.set('calor', {
+      pos: () => [-W / 2 - 1.5, yc + H * 0.15, -7],
+      op: () => st().calor,
+    })
+    PUNTOS.set('cota-ancho', {
+      pos: () => [0, yc + H / 2 + 3.5, 0.9],
+      op: () => st().cotas,
+    })
+    PUNTOS.set('cota-alto', {
+      pos: () => [-W / 2 - 3.6, yc, 0.9],
+      op: () => st().cotas,
+    })
+    PUNTOS.set('toldo', {
+      pos: () => [0, Y0 + H + 1.2, -7],
+      op: () => st().terraza * st().toldo,
+    })
+    PUNTOS.set('pergola', {
+      pos: () => [-17, 13.5, -11],
+      op: () => st().terraza * st().lamas,
+    })
+    PUNTOS.set('cortina', {
+      pos: () => [10, 7, -24.8],
+      op: () => st().terraza * st().cortina,
+    })
   }, [W, H, yc])
 
   return (
@@ -900,9 +1065,13 @@ export default function Escena({ reducida = false, onListo }) {
     <Canvas
       frameloop="demand"
       style={{ position: 'absolute', inset: 0 }}
-      shadows
+      shadows={escritorio}
       dpr={escritorio ? [1, 1.75] : [1, 1.5]}
-      gl={{ antialias: !efectos, toneMapping: THREE.ACESFilmicToneMapping, powerPreference: 'high-performance' }}
+      gl={{
+        antialias: !efectos,
+        toneMapping: THREE.ACESFilmicToneMapping,
+        powerPreference: 'high-performance',
+      }}
       camera={{ position: [0, 7, 31], fov: 34, near: 0.1, far: 700 }}
       onCreated={({ gl }) => {
         gl.shadowMap.type = THREE.PCFShadowMap
@@ -911,11 +1080,20 @@ export default function Escena({ reducida = false, onListo }) {
     >
       <Mundo reducida={reducida} cfg={cfg} />
       {/* entorno de luz suave para que el aluminio y el vidrio tengan reflejos creíbles */}
-      <Environment resolution={128} frames={1}>
-        <Lightformer form="rect" intensity={3} color="#ffd9a8" position={[-6, 10, -20]} scale={[30, 12, 1]} />
-        <Lightformer form="rect" intensity={1.2} color="#bcd8ee" position={[0, 30, 0]} rotation-x={Math.PI / 2} scale={[60, 60, 1]} />
-        <Lightformer form="rect" intensity={0.5} color="#f3e6d6" position={[0, 8, 30]} scale={[40, 20, 1]} />
-      </Environment>
+      {escritorio && (
+        <Environment resolution={128} frames={1}>
+          <Lightformer form="rect" intensity={3} color="#ffd9a8" position={[-6, 10, -20]} scale={[30, 12, 1]} />
+          <Lightformer
+            form="rect"
+            intensity={1.2}
+            color="#bcd8ee"
+            position={[0, 30, 0]}
+            rotation-x={Math.PI / 2}
+            scale={[60, 60, 1]}
+          />
+          <Lightformer form="rect" intensity={0.5} color="#f3e6d6" position={[0, 8, 30]} scale={[40, 20, 1]} />
+        </Environment>
+      )}
       {efectos && (
         <EffectComposer multisampling={4} enableNormalPass={false}>
           <Bloom luminanceThreshold={0.95} luminanceSmoothing={0.2} intensity={0.55} mipmapBlur />

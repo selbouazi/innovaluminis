@@ -1,4 +1,4 @@
+# Versión de muestra: no indexar hasta que el cliente la apruebe.
+# Al publicarla de verdad: Allow: / y volver a poner la línea Sitemap.
 User-agent: *
-Allow: /
-
-Sitemap: https://innovaluminis.vercel.app/sitemap.xml
+Disallow: /

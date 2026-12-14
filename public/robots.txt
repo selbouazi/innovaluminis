@@ -1,4 +1,4 @@
-# Versión de muestra: no indexar hasta que el cliente la apruebe.
-# Al publicarla de verdad: Allow: / y volver a poner la línea Sitemap.
+# Versión de muestra: la página lleva noindex. Google puede entrar para leerlo y así no la muestra.
+# Al publicarla de verdad: quitar el noindex de index.html y volver a poner la línea Sitemap.
 User-agent: *
-Disallow: /
+Allow: /

@@ -191,10 +191,10 @@ function contenido(i, abrir) {
     case 1:
       return (
         <>
-          <Cabeza i={1} titulo="En invierno no entra el frío. En casa no se oye la calle." />
+          <Cabeza i={1} titulo="Menos frío en invierno. Menos ruido de la calle." />
           <Texto>
-            Una ventana que cierra bien se nota en la factura de la calefacción y en lo que duermes. Isaac te recomienda
-            el perfil y el cristal según la orientación y el ruido de tu calle.
+            Una ventana que cierra bien se nota en la calefacción y en lo que descansas. Isaac va a tu casa, mira el hueco
+            y te enseña las opciones.
           </Texto>
           <FotoObra f={{ nombre: 'corredera-antracita-luz', alt: 'Corredera antracita instalada por Isaac, con el sol entrando' }} abrir={abrir} />
         </>
@@ -204,8 +204,8 @@ function contenido(i, abrir) {
         <>
           <Cabeza i={2} titulo="Todas las persianas, con un botón." />
           <Texto>
-            Se acabó tirar de la cinta. Motorizamos persianas nuevas y también las que ya tienes, con pulsador en la pared.
-            Es de lo que más nos piden.
+            Se acabó tirar de la cinta. Persianas de aluminio con motor y pulsador en la pared. Es de lo que más se habla
+            en nuestras reseñas.
           </Texto>
           <button
             type="button"
@@ -228,7 +228,7 @@ function contenido(i, abrir) {
           <Cabeza i={3} titulo="Tu terraza, también en invierno." />
           <Texto>
             Un toldo para la sombra, una pérgola de lamas que se orientan o una cortina de cristal para cerrarla sin
-            quitarte la vista. Lo medimos, lo fabricamos y lo montamos.
+            quitarte la vista. A medida y montado por nuestro equipo.
           </Texto>
           <FotoObra f={{ nombre: 'cortina-cristal-terraza-mar', alt: 'Terraza cerrada con cortina de cristal y vistas al mar' }} abrir={abrir} />
         </>
@@ -238,7 +238,7 @@ function contenido(i, abrir) {
         <>
           <Cabeza i={4} titulo="¿Qué necesitas en tu casa?" />
           <Texto>
-            Dinos qué quieres cambiar y te llega todo a WhatsApp. Sin compromiso, y si hace falta Isaac va a medir.
+            Marca lo que quieres cambiar e Isaac lo recibe por WhatsApp. Sin compromiso, y si no sabes las medidas, va él.
           </Texto>
           <Botones />
         </>
@@ -286,7 +286,7 @@ function Indice({ activo, irA }) {
 /** Etiquetas que la escena coloca sobre sus puntos 3D. */
 function Etiquetas() {
   const lista = [
-    ['calor', 'El frío y el ruido se quedan fuera', 'calor'],
+    ['calor', 'Frío y ruido, fuera', 'calor'],
     ['toldo', 'Toldo'],
     ['pergola', 'Pérgola de lamas'],
     ['cortina', 'Cortina de cristal'],

@@ -16,7 +16,7 @@ export const HOLD = 0.5
 
 export const capitulos = [
   { id: 'portada', nombre: 'Inicio' },
-  { id: 'frio', nombre: 'Sin frío ni ruido' },
+  { id: 'frio', nombre: 'Menos frío y ruido' },
   { id: 'motor', nombre: 'Persianas' },
   { id: 'terraza', nombre: 'Terraza' },
   { id: 'cierre', nombre: 'Presupuesto' },

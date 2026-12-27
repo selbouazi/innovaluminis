@@ -147,19 +147,19 @@ export const equipo = [
 export const resenas = [
   {
     nombre: 'Daniel F.',
-    cuando: 'Hace 2 semanas',
+    cuando: 'Reseña en Google, 2026',
     texto:
       'Un trabajo muy profesional, empezando por el trato, el asesoramiento, dando opciones y explicando todo de manera muy clara. La instalación perfecta, estamos muy contentos.',
   },
   {
     nombre: 'Isabel L.',
-    cuando: 'Hace 8 meses',
+    cuando: 'Reseña en Google, 2026',
     texto:
       'He vuelto a confiar en Isaac, sé que no me falla. Colocaron todas las persianas y mosquiteras del piso, han quedado perfectas. Son grandes profesionales, tienen buenos materiales y precio razonable.',
   },
   {
     nombre: 'María Rosa P.',
-    cuando: 'Hace 9 meses',
+    cuando: 'Reseña en Google, 2026',
     texto:
       'El Sr. Isaac llegó muy puntual a su cita a casa a tomar medidas de los toldos que quería poner. Calidad de toldos buenísima y el trato muy bueno.',
   },

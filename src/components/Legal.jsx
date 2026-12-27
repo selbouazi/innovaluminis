@@ -4,7 +4,7 @@ import { negocio } from '../data'
 
 /** Dato que todavía no tenemos: se ve marcado para no publicarlo sin rellenar. */
 const Falta = ({ children }) => (
-  <mark className="rounded bg-amber-200 px-1 text-tinta">[{children}: pendiente de confirmar]</mark>
+  <mark className="rounded bg-amber-200 px-1 text-tinta">[{children}: pendiente]</mark>
 )
 const dato = (v, nombre) => v ?? <Falta>{nombre}</Falta>
 
@@ -37,7 +37,7 @@ const textos = {
         <H>Objeto</H>
         <P>
           Esta web presenta los servicios de carpintería de aluminio y PVC de {negocio.razonSocial} y facilita el contacto
-          por teléfono y WhatsApp. El configurador de ventanas es orientativo: no es una oferta ni un presupuesto. El precio
+          por teléfono y WhatsApp. El formulario de presupuesto solo prepara una consulta: no es una oferta ni un precio cerrado. El precio
           se da después de medir el hueco.
         </P>
         <H>Propiedad intelectual</H>
